@@ -1,3 +1,4 @@
+import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -37,4 +38,8 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withPayload wraps the config to wire up Payload's admin panel and
+// API routes (app/(payload)/) into this same Next.js app — it only
+// adds build/webpack plumbing, it does not touch `images` or
+// `headers` above.
+export default withPayload(nextConfig);
