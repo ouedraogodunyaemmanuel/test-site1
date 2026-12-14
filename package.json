@@ -2,6 +2,7 @@
   "name": "test-site1",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "predev": "node scripts/redimensionner-photos-detail.mjs && node scripts/calculer-ratios.mjs && node scripts/generer-vignettes.mjs && node scripts/generer-hero-mobile.mjs",
     "dev": "next dev --webpack",
