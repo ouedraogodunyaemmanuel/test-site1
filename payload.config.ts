@@ -34,7 +34,16 @@ export default buildConfig({
   },
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URI || "",
+      // DATABASE_URI : nom qu'on attendait nous-mêmes au départ.
+      // DATABASE_URL_UNPOOLED : nom réellement fourni par l'intégration
+      // Vercel ↔ Neon (voir .env.development.local) — connexion
+      // directe, pas via PgBouncer, préférée ici pour éviter les
+      // soucis de prepared statements pendant les migrations. À
+      // remplacer par DATABASE_URL (la variante "pooled") si le trafic
+      // grossit un jour au point de multiplier les connexions
+      // simultanées.
+      connectionString:
+        process.env.DATABASE_URI || process.env.DATABASE_URL_UNPOOLED || "",
     },
   }),
   // Payload uses sharp to generate image size variants for any
