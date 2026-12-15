@@ -1,68 +1,24 @@
-"use client";
+import config from "@payload-config";
+import { getPayload } from "payload";
+import { FILTRES } from "@/data/prints";
+import { HomeClient } from "@/components/home/HomeClient";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import type { Print } from "@/types/print";
-import type { CategoryFilter } from "@/types/CategoryFilter";
-import { FILTRES, TIRAGES } from "@/data/prints";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { HeroSection } from "@/components/home/HeroSection";
-import { GallerySection } from "@/components/home/GallerySection";
-import { PrintDetailModal } from "@/components/print/PrintDetailModal";
+// Server Component: fetches the catalog from Payload's Local API,
+// then hands it down to HomeClient, which owns the interactive state
+// (category filter, open print modal) — see the comment there for
+// why the split was needed (useState/useSearchParams require a
+// Client Component, but the Local API only runs on the server).
+//
+// FILTRES stays a plain import: it's the fixed list of category
+// filter labels shown above the gallery, not print data — nothing to
+// fetch from the database for that.
+export default async function Home() {
+  const payload = await getPayload({ config });
+  const { docs: tirages } = await payload.find({
+    collection: "prints",
+    limit: 100,
+    sort: "id",
+  });
 
-// Isolé dans son propre composant car `useSearchParams()` exige une
-// limite <Suspense> autour de lui (sans quoi Next.js échoue au
-// build/prerendering) — voir son usage dans Home ci-dessous.
-function TiragePreselectionne({
-  onTirageTrouve,
-}: {
-  onTirageTrouve: (tirage: Print) => void;
-}) {
-  // Permet au portfolio d'ouvrir directement une fiche
-  // (/?tirage=3). Voir PortfolioGrid.tsx.
-  const parametres = useSearchParams();
-  const idDemande = parametres.get("tirage");
-
-  useEffect(() => {
-    if (!idDemande) return;
-    const trouve = TIRAGES.find((tirage) => String(tirage.id) === idDemande);
-    if (trouve) onTirageTrouve(trouve);
-  }, [idDemande, onTirageTrouve]);
-
-  return null;
-}
-
-export default function Home() {
-  const [categorieActive, setCategorieActive] = useState<CategoryFilter>("tous");
-  const [tirageOuvert, setTirageOuvert] = useState<Print | null>(null);
-
-  const tiragesAffiches =
-    categorieActive === "tous"
-      ? TIRAGES
-      : TIRAGES.filter((tirage) => tirage.category === categorieActive);
-
-  return (
-    <div className="flex flex-1 flex-col bg-fond font-sans text-encre">
-      <Suspense fallback={null}>
-        <TiragePreselectionne onTirageTrouve={setTirageOuvert} />
-      </Suspense>
-      <Header />
-      <HeroSection />
-      <GallerySection
-        filtres={FILTRES}
-        categorieActive={categorieActive}
-        onChangementCategorie={setCategorieActive}
-        tirages={tiragesAffiches}
-        onOuvrirTirage={setTirageOuvert}
-      />
-      <Footer />
-      {tirageOuvert && (
-        <PrintDetailModal
-          tirage={tirageOuvert}
-          onFermer={() => setTirageOuvert(null)}
-        />
-      )}
-    </div>
-  );
+  return <HomeClient filtres={FILTRES} tirages={tirages} />;
 }

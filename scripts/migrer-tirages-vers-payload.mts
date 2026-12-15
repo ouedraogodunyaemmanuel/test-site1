@@ -15,11 +15,11 @@
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 
-import { TIRAGES } from "../data/prints.ts";
+import { TIRAGES } from "../data/prints";
 
 nextEnv.loadEnvConfig(process.cwd());
 
-const config = (await import("../payload.config.ts")).default;
+const config = (await import("../payload.config")).default;
 const payload = await getPayload({ config });
 
 let crees = 0;
