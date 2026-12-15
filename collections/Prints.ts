@@ -1,4 +1,15 @@
+import { revalidatePath } from "next/cache";
 import type { CollectionConfig } from "payload";
+
+// / and /portfolio are the only pages that read this collection (see
+// app/(shop)/page.tsx and app/(shop)/portfolio/page.tsx) — both built
+// statically, so Next.js won't notice a change here on its own. This
+// re-renders just those two paths on the next request after any
+// create/update/delete, instead of waiting for a full redeploy.
+function revaliderPagesPubliques() {
+  revalidatePath("/");
+  revalidatePath("/portfolio");
+}
 
 // Catalog of prints sold on the shop. Replaces the hardcoded
 // `TIRAGES` array in data/prints.ts: same shape (title, category,
@@ -55,4 +66,8 @@ export const Prints: CollectionConfig = {
       },
     },
   ],
+  hooks: {
+    afterChange: [revaliderPagesPubliques],
+    afterDelete: [revaliderPagesPubliques],
+  },
 };
