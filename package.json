@@ -2,30 +2,44 @@
   "name": "test-site1",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "predev": "node scripts/redimensionner-photos-detail.mjs && node scripts/calculer-ratios.mjs && node scripts/generer-vignettes.mjs && node scripts/generer-hero-mobile.mjs",
     "dev": "next dev --webpack",
     "prebuild": "node scripts/redimensionner-photos-detail.mjs && node scripts/calculer-ratios.mjs && node scripts/generer-vignettes.mjs && node scripts/generer-hero-mobile.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "migrate:create": "payload migrate:create",
+    "migrate": "payload migrate"
   },
   "dependencies": {
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "@neondatabase/serverless": "^1.2.2",
+    "@payloadcms/db-postgres": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/richtext-lexical": "3.96.0",
+    "@payloadcms/storage-s3": "^3.96.0",
+    "graphql": "^16.15.0",
+    "next": "16.5.1",
+    "payload": "3.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "resend": "^6.17.1",
+    "sharp": "^0.34.5",
     "stripe": "^22.3.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
-    "sharp": "^0.34.5",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vercel": "^69.2.0"
   }
 }

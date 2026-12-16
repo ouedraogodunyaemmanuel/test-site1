@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { TIRAGES } from "@/data/prints";
+import config from "@payload-config";
+import { getPayload } from "payload";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PortfolioGrid } from "@/components/portfolio/PortfolioGrid";
@@ -9,7 +10,18 @@ export const metadata: Metadata = {
   description: "Toutes les photographies, dans leur format d'origine.",
 };
 
-export default function PortfolioPage() {
+// Server Component: runs on the server at request time, so it can
+// call Payload's Local API directly (a plain function call, no HTTP
+// round-trip) — this is what replaced the old
+// `import { TIRAGES } from "@/data/prints"`.
+export default async function PortfolioPage() {
+  const payload = await getPayload({ config });
+  const { docs: tirages } = await payload.find({
+    collection: "prints",
+    limit: 100,
+    sort: "id",
+  });
+
   return (
     <div className="flex flex-1 flex-col bg-fond text-encre">
       <Header />
@@ -24,7 +36,7 @@ export default function PortfolioPage() {
           </p>
         </div>
 
-        <PortfolioGrid tirages={TIRAGES} />
+        <PortfolioGrid tirages={tirages} />
       </main>
       <Footer />
     </div>
